@@ -193,6 +193,12 @@ chmod -R a+rX /etc/skel
 if [ -f /etc/skel/Desktop/siraj-calamares.desktop ]; then
 	chmod 0755 /etc/skel/Desktop/siraj-calamares.desktop
 fi
+if [ -f /usr/share/applications/calamares.desktop ]; then
+	sed -i 's|^Exec=.*|Exec=/usr/bin/siraj-calamares|' /usr/share/applications/calamares.desktop
+	if ! grep -q '^NoDisplay=' /usr/share/applications/calamares.desktop; then
+		echo 'NoDisplay=true' >> /usr/share/applications/calamares.desktop
+	fi
+fi
 if [[ "$kiwi_profiles" == *"Disk"* ]]; then
 	rm -rf /etc/calamares /usr/share/applications/siraj-calamares.desktop /etc/skel/Desktop/siraj-calamares.desktop
 fi

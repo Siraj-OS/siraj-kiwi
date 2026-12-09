@@ -1,0 +1,7 @@
+[Common]
+FloatingTitlebar=true
+
+[Windeco]
+DrawTitleBarSeparator=false
+RoundedCorners=true
+TrafficLights=true

@@ -2,7 +2,10 @@
 cursorTheme=breeze_cursors
 
 [kdeglobals][General]
-ColorScheme=Darkly
+AccentColor=89,205,144
+ColorScheme=SirajZumurrud
+LastUsedCustomAccentColor=89,205,144
+accentColorFromWallpaper=false
 font=IBM Plex Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 fixed=JetBrainsMono Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 smallestReadableFont=IBM Plex Sans,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
@@ -24,6 +27,14 @@ LayoutName=org.kde.breeze.desktop
 [kwinrc][org.kde.kdecoration2]
 library=org.kde.darkly
 theme=Darkly
+
+[darklyrc][Common]
+FloatingTitlebar=true
+
+[darklyrc][Windeco]
+DrawTitleBarSeparator=false
+RoundedCorners=true
+TrafficLights=true
 
 [plasmarc][Theme]
 name=darkly

@@ -1,8 +1,25 @@
 #!/usr/bin/env bash
+# Launch Calamares as root while preserving KDE Plasma 6 Darkly Qt theme,
+# green accent color scheme, Papirus-Dark icons, and Wayland/X11 display env.
+
+# Resolve the invoking user's XDG/KDE environment so pkexec preserves it
+USER_CONFIG_DIRS="/etc/xdg"
+if [ -n "${HOME:-}" ] && [ -d "${HOME}/.config" ]; then
+    USER_CONFIG_DIRS="${HOME}/.config:/etc/xdg"
+fi
+
 exec pkexec env \
     DISPLAY="${DISPLAY:-}" \
     XAUTHORITY="${XAUTHORITY:-}" \
     WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-}" \
     XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-}" \
+    XDG_CURRENT_DESKTOP="KDE" \
+    XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-wayland}" \
+    XDG_CONFIG_DIRS="${USER_CONFIG_DIRS}" \
+    XDG_DATA_DIRS="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" \
+    KDE_FULL_SESSION="true" \
+    KDE_SESSION_VERSION="6" \
     QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-}" \
+    QT_QPA_PLATFORMTHEME="kde" \
+    QT_STYLE_OVERRIDE="Darkly" \
     calamares "$@"
