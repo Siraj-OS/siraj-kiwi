@@ -1,6 +1,9 @@
 [Common]
 FloatingTitlebar=true
 
+[Style]
+TabBarDrawCenteredTabs=true
+
 [Windeco]
 DrawTitleBarSeparator=false
 RoundedCorners=true

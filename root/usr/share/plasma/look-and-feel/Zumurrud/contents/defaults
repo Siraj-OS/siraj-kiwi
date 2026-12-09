@@ -31,6 +31,9 @@ theme=Darkly
 [darklyrc][Common]
 FloatingTitlebar=true
 
+[darklyrc][Style]
+TabBarDrawCenteredTabs=true
+
 [darklyrc][Windeco]
 DrawTitleBarSeparator=false
 RoundedCorners=true
