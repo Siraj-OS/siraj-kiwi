@@ -1,27 +1,40 @@
-# Siraj OS KIWI Image Descriptions
+> [Read in English](README.en.md)
 
-This repository contains the KIWI-NG image descriptions used to build **Siraj OS** ISO and disk images (`Siraj.kiwi`).
+# ملفات بناء توزيعة سراج بـ KIWI-NG (`siraj-kiwi`)
 
-## Available Profiles
+هنا موجود توصيف وبناء صورة الـ Live ISO وأقراص التشغيل لتوزيعة **سراج (Siraj OS 1.0 - نور)** المبنية على فيدورا 45 مع واجهة KDE Plasma.
 
-- `KDE-Desktop-Live`: Siraj OS KDE Plasma Desktop Live ISO
-- `KDE-Desktop-Disk`: Siraj OS KDE Plasma Desktop Install Disk
+## إيه اللي جوه الصورة؟
 
-## Image Build Quickstart
+- **النواة والأداء:** نواة **CachyOS** مع إعدادات `cachyos-settings` لاستجابة أسرع على الديسكتوب.
+- **المظهر والثيم الافتراضي:** ثيم **زمرد (Zumurrud)** مع نمط **Darkly** (شريط عنوان عائم، أزرار Traffic Lights، وتبويبات في المنتصف)، ألوان التحديد الخضراء `#59CD90`، وأيقونات **Papirus** بكل ألوانها مع مجلدات خضراء افتراضياً وأيقونة سراج في قائمة ابدأ.
+- **الخطوط العربية والإنجليزية:** خط **IBM Plex Sans Arabic** كخط عربي افتراضي على مستوى النظام كله، مع **IBM Plex Sans** للإنجليزي، و**JetBrainsMono Nerd Font** للطرفية والبرمجة، بالإضافة لأشهر الخطوط العربية الأساسية (مثل `Amiri` و`Noto Arabic` و`Vazirmatn` و`KACST`).
+- **البرامج الافتراضية:**
+  - **Waterfox** كمتصفح افتراضي ومزود مسبقاً بـ: uBlock Origin، SponsorBlock، Enhancer for YouTube، HaramBlur، HaramMute، وQuran Tab.
+  - **VSCodium** (من إصدارات GitHub الرسمية) مع ثيم `Green Night Theme` وأيقونات `Flow Icons` و`Fluent Icons`.
+  - **LibreOffice** كامل مع حزمة اللغة العربية وتكامل KDE (`libreoffice-kf6`).
+- **المُثبّت:** **Calamares** مع إعدادات سراج وBtrfs وتكامل بوت فيدورا.
 
-Install KIWI-NG and run a build:
+## البروفايلات المتاحة
+
+- `KDE-Desktop-Live`: نسخة Live ISO للتجربة والتثبيت.
+- `KDE-Desktop-Disk`: نسخة قرص جاهزة للتشغيل المباشر.
+
+## طريقة البناء
+
+ثبّت أدوات `kiwi` على فيدورا وشغّل أمر البناء:
 
 ```bash
-sudo dnf --assumeyes install kiwi kiwi-systemdeps distribution-gpg-keys
-sudo ./kiwi-build --kiwi-file=Siraj.kiwi --image-type=iso --image-profile=KDE-Desktop-Live --output-dir=./Siraj-ISO-Output
+sudo dnf install -y kiwi kiwi-systemdeps distribution-gpg-keys
+sudo ./kiwi-build --kiwi-file=Siraj.kiwi --image-type=iso --image-profile=KDE-Desktop-Live --output-dir=../Siraj-ISO-Output
 ```
 
-Or invoke `kiwi-ng` directly:
+أو تقدر تشغّل `kiwi-ng` مباشرة:
 
 ```bash
-sudo kiwi-ng --type=iso --profile=KDE-Desktop-Live --kiwi-file=Siraj.kiwi system build --description ./ --target-dir ./Siraj-ISO-Output-build
+sudo kiwi-ng --type=iso --profile=KDE-Desktop-Live --kiwi-file=Siraj.kiwi system build --description ./ --target-dir ../Siraj-ISO-Output-build
 ```
 
-## Licensing
+## الرخصة
 
-This project is licensed under the GNU General Public License v3.0 or later. See [COPYING](COPYING).
+مرخّص تحت رخصة [GPL-3.0-or-later](COPYING).
