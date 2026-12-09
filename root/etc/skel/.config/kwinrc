@@ -1,0 +1,9 @@
+[DesktopSwitcher]
+LayoutName=org.kde.breeze.desktop
+
+[WindowSwitcher]
+LayoutName=org.kde.breeze.desktop
+
+[org.kde.kdecoration2]
+library=org.kde.darkly
+theme=Darkly

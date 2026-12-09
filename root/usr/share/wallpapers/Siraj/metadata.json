@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "https://github.com/Siraj-OS",
+                "Name": "Siraj OS Project"
+            }
+        ],
+        "Id": "Siraj",
+        "License": "GPL-3.0-or-later",
+        "Name": "Siraj Green Moon"
+    }
+}

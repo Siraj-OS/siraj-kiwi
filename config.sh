@@ -98,7 +98,7 @@ ID_LIKE=fedora
 VERSION_ID=45
 VERSION_CODENAME="Noor"
 PRETTY_NAME="Siraj OS 1.0 (Noor)"
-ANSI_COLOR="0;38;2;60;110;180"
+ANSI_COLOR="0;38;2;63;167;214"
 LOGO=start-here-kde
 CPE_NAME="cpe:/o:siraj-os:siraj:1.0"
 DEFAULT_HOSTNAME="siraj"
@@ -133,6 +133,70 @@ LC_NUMERIC=en_US.UTF-8
 LC_MONETARY=en_US.UTF-8
 LC_MEASUREMENT=en_US.UTF-8
 LOCALE_EOF
+
+#======================================
+# Papirus Green Folders (All Variants)
+#--------------------------------------
+if command -v papirus-folders >/dev/null 2>&1; then
+	for ptheme in Papirus Papirus-Dark Papirus-Light; do
+		if [ -d "/usr/share/icons/${ptheme}" ]; then
+			papirus-folders -C green --theme "${ptheme}" || true
+		fi
+	done
+fi
+
+#======================================
+# JetBrainsMono Nerd Font & Font Cache
+#--------------------------------------
+if [ ! -d /usr/share/fonts/jetbrains-mono-nerd-fonts ]; then
+	mkdir -p /usr/share/fonts/jetbrains-mono-nerd-fonts
+	if curl -fsSL -L "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz" -o /tmp/JetBrainsMono.tar.xz; then
+		tar -xf /tmp/JetBrainsMono.tar.xz -C /usr/share/fonts/jetbrains-mono-nerd-fonts/ || true
+		rm -f /tmp/JetBrainsMono.tar.xz
+	fi
+fi
+fc-cache -f || true
+
+#======================================
+# VSCodium (GitHub Releases) & Extensions
+#--------------------------------------
+if ! command -v codium >/dev/null 2>&1; then
+	codium_arch=$(uname -m)
+	codium_latest_url=$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/VSCodium/vscodium/releases/latest" || true)
+	codium_tag="${codium_latest_url##*/}"
+	if [ -n "${codium_tag}" ]; then
+		codium_rpm_path=$(curl -fsSL "https://github.com/VSCodium/vscodium/releases/expanded_assets/${codium_tag}" | grep -oE "/VSCodium/vscodium/releases/download/[^\" ]*el8\.${codium_arch}\.rpm" | head -n1 || true)
+		if [ -z "${codium_rpm_path}" ]; then
+			codium_rpm_url="https://github.com/VSCodium/vscodium/releases/download/${codium_tag}/codium-${codium_tag}-el8.${codium_arch}.rpm"
+		else
+			codium_rpm_url="https://github.com${codium_rpm_path}"
+		fi
+		if curl -fsSL -L "${codium_rpm_url}" -o /tmp/codium.rpm; then
+			dnf5 -y install /tmp/codium.rpm || rpm -Uvh /tmp/codium.rpm || true
+			rm -f /tmp/codium.rpm
+		fi
+	fi
+fi
+
+if command -v codium >/dev/null 2>&1; then
+	mkdir -p /etc/skel/.vscode-oss/extensions /tmp/codium-skel
+	for ext in \
+		thang-nm.flow-icons \
+		miguelsolorio.fluent-icons \
+		enBonnet.green-night-theme
+	do
+		codium --no-sandbox --user-data-dir=/tmp/codium-skel --extensions-dir=/etc/skel/.vscode-oss/extensions --install-extension "${ext}" --force || true
+	done
+	rm -rf /tmp/codium-skel
+fi
+chmod -R a+rX /etc/skel
+
+#======================================
+# Default Browser (Waterfox)
+#--------------------------------------
+if command -v xdg-settings >/dev/null 2>&1 && [ -f /usr/share/applications/waterfox.desktop ]; then
+	xdg-settings set default-web-browser waterfox.desktop || true
+fi
 
 if command -v flatpak >/dev/null 2>&1; then
 	flatpak remote-add --system --if-not-exists artcraft-oci https://getartcraft.com/artcraft-oci.flatpakrepo || true

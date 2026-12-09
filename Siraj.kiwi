@@ -26,7 +26,7 @@
 		<package name="filesystem"/>
 	</packages>
 
-	<!-- Siraj-OS, CachyOS & Waterfox COPR Repositories -->
+	<!-- Siraj-OS, CachyOS, Waterfox & Darkly Repositories -->
 	<repository type="rpm-md" alias="siraj-os" priority="90">
 		<source path="https://download.copr.fedorainfracloud.org/results/doctorit9/siraj-os/fedora-45-x86_64/">
 			<signing key="https://download.copr.fedorainfracloud.org/results/doctorit9/siraj-os/pubkey.gpg"/>
@@ -47,6 +47,11 @@
 			<signing key="https://download.copr.fedorainfracloud.org/results/deltacopy/waterfox/pubkey.gpg"/>
 		</source>
 	</repository>
+	<repository type="rpm-md" alias="darkly" priority="90">
+		<source path="https://download.copr.fedorainfracloud.org/results/deltacopy/darkly/fedora-45-x86_64/">
+			<signing key="https://download.copr.fedorainfracloud.org/results/deltacopy/darkly/pubkey.gpg"/>
+		</source>
+	</repository>
 
 	<!-- Siraj-OS Packages & Exclusions -->
 	<packages type="image" patternType="plusRecommended" profiles="KDE-Desktop-Live,KDE-Desktop-Disk">
@@ -54,8 +59,40 @@
 		<package name="kernel-cachyos-modules"/>
 		<package name="cachyos-settings"/>
 		<package name="siraj-release"/>
+		<!-- Papirus Icon Theme (All Variants) & Darkly KDE/Qt Theme -->
 		<package name="papirus-icon-theme"/>
+		<package name="papirus-icon-theme-dark"/>
+		<package name="papirus-icon-theme-light"/>
+		<package name="darkly"/>
+		<!-- Default Browser & Office Suite (VSCodium is installed from GitHub Releases in config.sh) -->
 		<package name="waterfox"/>
+		<package name="libreoffice-writer"/>
+		<package name="libreoffice-calc"/>
+		<package name="libreoffice-impress"/>
+		<package name="libreoffice-draw"/>
+		<package name="libreoffice-math"/>
+		<package name="libreoffice-kf6"/>
+		<package name="libreoffice-gtk3"/>
+		<package name="libreoffice-pdfimport"/>
+		<package name="libreoffice-langpack-en"/>
+		<package name="libreoffice-langpack-ar"/>
+		<!-- Typography: IBM Plex (Arabic + Latin), JetBrains Mono & Essential Arabic Fonts -->
+		<package name="ibm-plex-sans-arabic-fonts"/>
+		<package name="ibm-plex-sans-fonts"/>
+		<package name="ibm-plex-serif-fonts"/>
+		<package name="ibm-plex-mono-fonts"/>
+		<package name="jetbrains-mono-fonts"/>
+		<package name="google-noto-sans-arabic-vf-fonts"/>
+		<package name="google-noto-naskh-arabic-vf-fonts"/>
+		<package name="vazirmatn-vf-fonts"/>
+		<package name="amiri-fonts"/>
+		<package name="amiri-quran-fonts"/>
+		<package name="kacst-book-fonts"/>
+		<package name="kacst-one-fonts"/>
+		<package name="kacst-naskh-fonts"/>
+		<package name="kacst-title-fonts"/>
+		<package name="kacst-qurn-fonts"/>
+		<package name="paktype-naskh-basic-fonts"/>
 		<ignore name="kernel"/>
 		<ignore name="kernel-core"/>
 		<ignore name="kernel-modules"/>
@@ -64,7 +101,6 @@
 		<ignore name="zram-generator-defaults"/>
 		<ignore name="systemd-oomd-defaults"/>
 		<ignore name="firefox"/>
-		<ignore name="libreoffice*"/>
 		<ignore name="plasma-welcome-fedora"/>
 	</packages>
 </image>

@@ -1,2 +1,15 @@
+[General]
+BrowserApplication=waterfox.desktop
+ColorScheme=Darkly
+fixed=JetBrainsMono Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+font=IBM Plex Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=IBM Plex Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=IBM Plex Sans,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=IBM Plex Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
 [Icons]
-Theme=Papirus
+Theme=Papirus-Dark
+
+[KDE]
+LookAndFeelPackage=Zumurrud
+widgetStyle=Darkly
