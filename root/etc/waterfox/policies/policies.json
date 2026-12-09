@@ -20,6 +20,10 @@
       "sponsorBlocker@ajay.app": {
         "installation_mode": "normal_installed",
         "install_url": "https://addons.mozilla.org/firefox/downloads/latest/sponsorblock/latest.xpi"
+      },
+      "quran-tab@mohamedabusrea.com": {
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/quran-tab-original/latest.xpi"
       }
     }
   }

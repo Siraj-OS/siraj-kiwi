@@ -176,6 +176,7 @@ if command -v waterfox >/dev/null 2>&1; then
 		["info@haramblur.com"]="haramblur"
 		["harammute@haram-mute.com"]="harammute"
 		["sponsorBlocker@ajay.app"]="sponsorblock"
+		["quran-tab@mohamedabusrea.com"]="quran-tab-original"
 	)
 
 	for guid in "${!wf_addons[@]}"; do
