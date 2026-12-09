@@ -7,7 +7,7 @@
 	</profiles>
 	<preferences profiles="LiveInstall" arch="x86_64">
 		<type image="iso"
-			publisher="Fedora Project" volid="Fedora_Linux" application_id="Fedora_Linux"
+			publisher="Siraj OS Project" volid="Siraj_OS" application_id="Siraj_OS"
 			primary="true" flags="dmsquash" filesystem="erofs" erofscompression="lzma,level=6" mediacheck="true"
 			firmware="uefi" efiparttable="gpt" efifatimagesize="30" kernelcmdline="quiet rhgb"
 			fscreateoptions="-Efragments -C 1048576"
@@ -17,7 +17,7 @@
 	</preferences>
 	<preferences profiles="LiveInstall" arch="aarch64">
 		<type image="iso"
-			publisher="Fedora Project" volid="Fedora_Linux" application_id="Fedora_Linux"
+			publisher="Siraj OS Project" volid="Siraj_OS" application_id="Siraj_OS"
 			primary="true" flags="dmsquash" filesystem="erofs" erofscompression="lzma,level=6" mediacheck="true"
 			firmware="uefi" efiparttable="gpt" efifatimagesize="30" kernelcmdline="quiet rhgb"
 			fscreateoptions="-Efragments -C 1048576"
@@ -27,7 +27,7 @@
 	</preferences>
 	<preferences profiles="LiveInstall" arch="riscv64">
 		<type image="iso"
-			publisher="Fedora Project" volid="Fedora_Linux" application_id="Fedora_Linux"
+			publisher="Siraj OS Project" volid="Siraj_OS" application_id="Siraj_OS"
 			primary="true" flags="dmsquash" filesystem="erofs" erofscompression="lzma,level=6" mediacheck="true"
 			firmware="uefi" efiparttable="gpt" efifatimagesize="30" kernelcmdline="quiet rhgb"
 			fscreateoptions="-Efragments -C 1048576"
@@ -37,7 +37,7 @@
 	</preferences>
 	<preferences profiles="LiveInstall" arch="ppc64le">
 		<type image="iso"
-			publisher="Fedora Project" volid="Fedora_Linux" application_id="Fedora_Linux"
+			publisher="Siraj OS Project" volid="Siraj_OS" application_id="Siraj_OS"
 			primary="true" flags="dmsquash" filesystem="erofs" erofscompression="lzma,level=6" mediacheck="true"
 			firmware="ofw" kernelcmdline="quiet rhgb"
 			fscreateoptions="-Efragments -C 1048576"
@@ -57,9 +57,6 @@
 		<package name="dracut-live"/>
 		<package name="glibc-all-langpacks"/>
 		<package name="isomd5sum"/>
-		<package name="kernel"/>
-		<package name="kernel-modules"/>
-		<package name="kernel-modules-extra"/>
 		<package name="livesys-scripts"/>
 		<package name="btrfs-progs"/>
 		<package name="udisks2-btrfs"/>

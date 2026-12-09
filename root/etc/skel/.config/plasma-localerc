@@ -1,0 +1,9 @@
+[Formats]
+LANG=ar_EG.UTF-8
+LC_NUMERIC=en_US.UTF-8
+LC_MONETARY=en_US.UTF-8
+LC_MEASUREMENT=en_US.UTF-8
+useDetailed=true
+
+[Translations]
+LANGUAGE=ar:en_US

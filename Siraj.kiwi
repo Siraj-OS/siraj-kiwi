@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<image schemaversion="7.4" name="Siraj">
+	<description type="system">
+		<author>Siraj OS Project</author>
+		<contact>https://github.com/Siraj-OS</contact>
+		<specification>Siraj OS</specification>
+	</description>
+	<preferences>
+		<version>45</version>
+		<packagemanager>dnf5</packagemanager>
+		<locale>ar_EG,en_US</locale>
+		<keytable>us</keytable>
+		<timezone>Africa/Cairo</timezone>
+		<release-version>45</release-version>
+	</preferences>
+	<include from="this://./repositories/core.xml"/>
+	<include from="this://./components/common.xml"/>
+	<include from="this://./components/boot.xml"/>
+	<include from="this://./components/desktops/common.xml"/>
+	<include from="this://./components/desktops/kde.xml"/>
+	<include from="this://./components/liveinstall.xml"/>
+	<include from="this://./components/users.xml"/>
+	<include from="this://./teams/kde.xml"/>
+	<packages type="bootstrap">
+		<package name="filesystem"/>
+	</packages>
+
+	<!-- Siraj-OS, CachyOS & Waterfox COPR Repositories -->
+	<repository type="rpm-md" alias="siraj-os" priority="90">
+		<source path="https://download.copr.fedorainfracloud.org/results/doctorit9/siraj-os/fedora-45-x86_64/">
+			<signing key="https://download.copr.fedorainfracloud.org/results/doctorit9/siraj-os/pubkey.gpg"/>
+		</source>
+	</repository>
+	<repository type="rpm-md" alias="cachyos-kernel" priority="90">
+		<source path="https://download.copr.fedorainfracloud.org/results/bieszczaders/kernel-cachyos/fedora-45-x86_64/">
+			<signing key="https://download.copr.fedorainfracloud.org/results/bieszczaders/kernel-cachyos/pubkey.gpg"/>
+		</source>
+	</repository>
+	<repository type="rpm-md" alias="cachyos-addons" priority="90">
+		<source path="https://download.copr.fedorainfracloud.org/results/bieszczaders/kernel-cachyos-addons/fedora-45-x86_64/">
+			<signing key="https://download.copr.fedorainfracloud.org/results/bieszczaders/kernel-cachyos-addons/pubkey.gpg"/>
+		</source>
+	</repository>
+	<repository type="rpm-md" alias="waterfox" priority="90">
+		<source path="https://download.copr.fedorainfracloud.org/results/deltacopy/waterfox/fedora-45-x86_64/">
+			<signing key="https://download.copr.fedorainfracloud.org/results/deltacopy/waterfox/pubkey.gpg"/>
+		</source>
+	</repository>
+
+	<!-- Siraj-OS Packages & Exclusions -->
+	<packages type="image" patternType="plusRecommended" profiles="KDE-Desktop-Live,KDE-Desktop-Disk">
+		<package name="kernel-cachyos-core"/>
+		<package name="kernel-cachyos-modules"/>
+		<package name="cachyos-settings"/>
+		<package name="siraj-release"/>
+		<package name="papirus-icon-theme"/>
+		<package name="waterfox"/>
+		<ignore name="kernel"/>
+		<ignore name="kernel-core"/>
+		<ignore name="kernel-modules"/>
+		<ignore name="kernel-modules-core"/>
+		<ignore name="kernel-modules-extra"/>
+		<ignore name="zram-generator-defaults"/>
+		<ignore name="systemd-oomd-defaults"/>
+		<ignore name="firefox"/>
+		<ignore name="libreoffice*"/>
+		<ignore name="plasma-welcome-fedora"/>
+	</packages>
+</image>
