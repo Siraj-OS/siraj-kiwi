@@ -114,7 +114,7 @@ var layout = {
                         },
                         "/General": {
                             "favoritesPortedToKAstats": "true",
-                            "icon": "start-here-kde"
+                            "icon": "siraj-logo-icon"
                         }
                     },
                     "plugin": "org.kde.plasma.kickoff"

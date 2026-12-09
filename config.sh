@@ -135,12 +135,63 @@ LC_MEASUREMENT=en_US.UTF-8
 LOCALE_EOF
 
 #======================================
-# Papirus Green Folders (All Variants)
+# Papirus Green Folders & Start Menu Branding
 #--------------------------------------
 if command -v papirus-folders >/dev/null 2>&1; then
 	for ptheme in Papirus Papirus-Dark Papirus-Light; do
 		if [ -d "/usr/share/icons/${ptheme}" ]; then
 			papirus-folders -C green --theme "${ptheme}" || true
+		fi
+	done
+fi
+
+# Override start-here icons in Papirus themes so panel menu always shows Siraj branding
+if [ -f /usr/share/icons/hicolor/scalable/apps/siraj-logo-icon.svg ]; then
+	for ptheme in Papirus Papirus-Dark Papirus-Light; do
+		if [ -d "/usr/share/icons/${ptheme}" ]; then
+			for sz in 16x16 22x22 24x24 32x32 48x48 64x64; do
+				if [ -d "/usr/share/icons/${ptheme}/${sz}/apps" ]; then
+					for name in start-here start-here-kde start-here-kde-plasma start-here-fedora siraj-logo-icon; do
+						cp -f --remove-destination /usr/share/icons/hicolor/scalable/apps/siraj-logo-icon.svg "/usr/share/icons/${ptheme}/${sz}/apps/${name}.svg" || true
+					done
+				fi
+			done
+			if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+				gtk-update-icon-cache -f -t "/usr/share/icons/${ptheme}" || true
+			fi
+		fi
+	done
+fi
+
+#======================================
+# Waterfox Default Extensions (policies.json + Offline XPIs)
+#--------------------------------------
+if command -v waterfox >/dev/null 2>&1; then
+	wf_ext_dir="/usr/share/siraj/waterfox-extensions"
+	mkdir -p "${wf_ext_dir}" /etc/waterfox/policies
+
+	declare -A wf_addons=(
+		["enhancerforyoutube@maximerf.addons.mozilla.org"]="enhancer-for-youtube"
+		["uBlock0@raymondhill.net"]="ublock-origin"
+		["info@haramblur.com"]="haramblur"
+		["harammute@haram-mute.com"]="harammute"
+		["sponsorBlocker@ajay.app"]="sponsorblock"
+	)
+
+	for guid in "${!wf_addons[@]}"; do
+		slug="${wf_addons[$guid]}"
+		xpi_file="${wf_ext_dir}/${guid}.xpi"
+		if curl -fsSL -L "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi" -o "${xpi_file}"; then
+			sed -i "s|https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi|file://${xpi_file}|g" /etc/waterfox/policies/policies.json
+		fi
+	done
+
+	wf_bin=$(readlink -f "$(command -v waterfox)")
+	wf_dir=$(dirname "${wf_bin}")
+	for target_wf in "${wf_dir}" /opt/waterfox /usr/lib64/waterfox /usr/lib/waterfox; do
+		if [ -d "${target_wf}" ]; then
+			mkdir -p "${target_wf}/distribution"
+			cp -f /etc/waterfox/policies/policies.json "${target_wf}/distribution/policies.json"
 		fi
 	done
 fi
