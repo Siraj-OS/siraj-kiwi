@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install Siraj OS
+Name[ar]=تثبيت نظام سراج
+GenericName=System Installer
+GenericName[ar]=مثبت النظام
+Comment=Install Siraj OS 1.0 (Noor) to disk
+Comment[ar]=تثبيت نظام سراج 1.0 (نور) على القرص
+Exec=/usr/bin/siraj-calamares
+Icon=siraj-logo-icon
+Terminal=false
+Categories=Qt;System;
+Keywords=install;installer;calamares;siraj;
+StartupNotify=true

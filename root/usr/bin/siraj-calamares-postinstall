@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "[siraj-calamares] Configuring target boot, kernel BLS entries, and SELinux..."
+
+ROOT_DEV=$(findmnt -n -o SOURCE / | sed 's/\[.*\]//')
+ROOT_UUID=$(blkid -s UUID -o value "${ROOT_DEV}" || findmnt -n -o UUID /)
+ROOT_FSTYPE=$(findmnt -n -o FSTYPE /)
+ROOT_OPTS=$(findmnt -n -o OPTIONS /)
+
+SUBVOL=""
+if [ "${ROOT_FSTYPE}" = "btrfs" ]; then
+    SUBVOL=$(printf '%s\n' "${ROOT_OPTS}" | tr ',' '\n' | sed -n 's/^subvol=//p' | head -n1)
+    SUBVOL="${SUBVOL#/}"
+fi
+
+ROOTFLAGS_ARG=""
+if [ -n "${SUBVOL}" ]; then
+    ROOTFLAGS_ARG="rootflags=subvol=${SUBVOL}"
+fi
+
+# Determine /boot device & GRUB prefix
+BOOT_DEV=$(findmnt -n -o SOURCE /boot 2>/dev/null | sed 's/\[.*\]//' || true)
+if [ -n "${BOOT_DEV}" ] && [ "${BOOT_DEV}" != "${ROOT_DEV}" ]; then
+    BOOT_UUID=$(blkid -s UUID -o value "${BOOT_DEV}" || findmnt -n -o UUID /boot)
+    GRUB_PREFIX="/grub2"
+else
+    BOOT_DEV="${ROOT_DEV}"
+    BOOT_UUID="${ROOT_UUID}"
+    if [ -n "${SUBVOL}" ]; then
+        GRUB_PREFIX="/${SUBVOL}/boot/grub2"
+    else
+        GRUB_PREFIX="/boot/grub2"
+    fi
+fi
+
+# Ensure machine-id exists
+if [ ! -s /etc/machine-id ] || grep -q "uninitialized" /etc/machine-id 2>/dev/null; then
+    rm -f /etc/machine-id
+    systemd-machine-id-setup
+fi
+MACHINE_ID=$(cat /etc/machine-id)
+
+# Write /etc/kernel/cmdline for Fedora BLS / kernel-install
+mkdir -p /etc/kernel /boot/loader/entries /boot/grub2
+CMDLINE="root=UUID=${ROOT_UUID} ${ROOTFLAGS_ARG} ro rhgb quiet"
+CMDLINE=$(echo "${CMDLINE}" | tr -s ' ')
+printf '%s\n' "${CMDLINE}" > /etc/kernel/cmdline
+
+# Ensure /etc/default/grub is clean for Fedora BLS
+if [ -f /etc/default/grub ]; then
+    sed -i '/^GRUB_ENABLE_BLSCFG=/d;/^GRUB_DISTRIBUTOR=/d' /etc/default/grub
+fi
+{
+    echo 'GRUB_DISTRIBUTOR="Siraj OS"'
+    echo 'GRUB_ENABLE_BLSCFG=true'
+} >> /etc/default/grub
+
+# Rebuild initramfs and BLS entries for all installed kernels
+for kdir in /lib/modules/*; do
+    [ -d "${kdir}" ] || continue
+    kver=$(basename "${kdir}")
+    echo "[siraj-calamares] Building initramfs for kernel ${kver}..."
+    dracut --force --kver "${kver}" || true
+
+    if [ -f "${kdir}/vmlinuz" ]; then
+        cp -f "${kdir}/vmlinuz" "/boot/vmlinuz-${kver}"
+    fi
+    if command -v kernel-install >/dev/null 2>&1 && [ -f "/boot/vmlinuz-${kver}" ]; then
+        kernel-install add "${kver}" "/boot/vmlinuz-${kver}" || true
+    fi
+done
+
+if command -v grubby >/dev/null 2>&1; then
+    grubby --update-kernel=ALL --args="root=UUID=${ROOT_UUID} ${ROOTFLAGS_ARG} rhgb quiet" || true
+fi
+
+# Generate GRUB2 config
+grub2-mkconfig -o /boot/grub2/grub.cfg
+
+# UEFI vs Legacy BIOS installation
+if [ -d /sys/firmware/efi ] && mountpoint -q /boot/efi; then
+    echo "[siraj-calamares] Configuring UEFI shim/GRUB2..."
+    mkdir -p /boot/efi/EFI/fedora /boot/efi/EFI/BOOT
+
+    cat > /boot/efi/EFI/fedora/grub.cfg << EOF
+search --no-floppy --fs-uuid --set=dev ${BOOT_UUID}
+set prefix=(\$dev)${GRUB_PREFIX}
+export \$prefix
+configfile \$prefix/grub.cfg
+EOF
+
+    # Ensure fallback BOOTX64.EFI exists
+    if [ ! -f /boot/efi/EFI/BOOT/BOOTX64.EFI ] && [ -f /boot/efi/EFI/fedora/shimx64.efi ]; then
+        cp -f /boot/efi/EFI/fedora/shimx64.efi /boot/efi/EFI/BOOT/BOOTX64.EFI
+    fi
+
+    if command -v efibootmgr >/dev/null 2>&1; then
+        EFI_SRC=$(findmnt -n -o SOURCE /boot/efi)
+        EFI_DISK="/dev/$(lsblk -no PKNAME "${EFI_SRC}" | head -n1)"
+        EFI_PART=$(cat "/sys/class/block/$(basename "${EFI_SRC}")/partition" 2>/dev/null || echo "1")
+        EFI_LOADER='\EFI\fedora\shimx64.efi'
+        if [ ! -f /boot/efi/EFI/fedora/shimx64.efi ]; then
+            EFI_LOADER='\EFI\fedora\grubx64.efi'
+        fi
+
+        # Remove existing Siraj OS entries to avoid duplicates
+        while read -r entry; do
+            bootnum=$(echo "${entry}" | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\).*/\1/p')
+            if [ -n "${bootnum}" ]; then
+                efibootmgr -b "${bootnum}" -B || true
+            fi
+        done < <(efibootmgr | grep -i "Siraj OS" || true)
+
+        efibootmgr -c -d "${EFI_DISK}" -p "${EFI_PART}" -L "Siraj OS" -l "${EFI_LOADER}" || true
+    fi
+else
+    echo "[siraj-calamares] Configuring Legacy BIOS GRUB2..."
+    BIOS_DISK="/dev/$(lsblk -no PKNAME "${BOOT_DEV}" | head -n1)"
+    if [ -b "${BIOS_DISK}" ]; then
+        grub2-install --target=i386-pc --recheck "${BIOS_DISK}"
+    fi
+fi
+
+# Relabel SELinux contexts for installed system
+echo "[siraj-calamares] Restoring SELinux contexts..."
+if command -v fixfiles >/dev/null 2>&1; then
+    fixfiles -F restore || touch /.autorelabel
+elif command -v restorecon >/dev/null 2>&1; then
+    restorecon -RF / || touch /.autorelabel
+else
+    touch /.autorelabel
+fi
+
+echo "[siraj-calamares] Target boot configuration complete."

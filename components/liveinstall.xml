@@ -48,10 +48,14 @@
 	<packages type="iso" patternType="plusRecommended" profiles="LiveInstall">
 		<!-- Filter out unwanted EFI files from the embedded ESP, see rhbz#2358785 -->
 		<file name="iso-esp-excludes.yaml" target="image/exclude_files_efifatimage.yaml"/>
-		<!-- The point of a live image is to install -->
-		<namedCollection name="anaconda-tools"/>
-		<package name="anaconda-install-env-deps"/>
-		<package name="anaconda-live"/>
+		<!-- The point of a live image is to install (Calamares) -->
+		<package name="calamares"/>
+		<package name="calamares-libs"/>
+		<package name="calamares-plasmalnf"/>
+		<package name="rsync"/>
+		<package name="efibootmgr"/>
+		<package name="squashfs-tools"/>
+		<package name="kpmcore"/>
 		<!-- Need this for SVG release note images -->
 		<package name="aajohan-comfortaa-fonts"/>
 		<package name="dracut-live"/>

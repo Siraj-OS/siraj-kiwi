@@ -190,6 +190,12 @@ if command -v codium >/dev/null 2>&1; then
 	rm -rf /tmp/codium-skel
 fi
 chmod -R a+rX /etc/skel
+if [ -f /etc/skel/Desktop/siraj-calamares.desktop ]; then
+	chmod 0755 /etc/skel/Desktop/siraj-calamares.desktop
+fi
+if [[ "$kiwi_profiles" == *"Disk"* ]]; then
+	rm -rf /etc/calamares /usr/share/applications/siraj-calamares.desktop /etc/skel/Desktop/siraj-calamares.desktop
+fi
 
 #======================================
 # Default Browser (Waterfox)
