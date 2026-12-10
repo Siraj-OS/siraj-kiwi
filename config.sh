@@ -264,9 +264,14 @@ fi
 
 if command -v flatpak >/dev/null 2>&1; then
 	flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
-	flatpak install --system --noninteractive --assumeyes flathub org.kde.kwi || true
+	flatpak remote-modify --system --no-filter flathub || true
+	flatpak install --system --noninteractive --assumeyes flathub \
+		org.kde.kwi \
+		com.usebottles.bottles \
+		org.telegram.desktop || true
 	flatpak override --system org.kde.kwi --filesystem=xdg-config/kdeglobals:ro --filesystem=xdg-config/darklyrc:ro || true
 	flatpak remote-add --system --if-not-exists artcraft-oci https://getartcraft.com/artcraft-oci.flatpakrepo || true
+	flatpak install --system --noninteractive --assumeyes artcraft-oci ai.storyteller.artcraft-launcher || true
 fi
 
 # Hide Konsole launcher from app menu since Kwi is the default terminal

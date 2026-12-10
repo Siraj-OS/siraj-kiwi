@@ -52,6 +52,11 @@
 			<signing key="https://download.copr.fedorainfracloud.org/results/deltacopy/darkly/pubkey.gpg"/>
 		</source>
 	</repository>
+	<repository type="rpm-md" alias="zapzap" priority="90">
+		<source path="https://download.copr.fedorainfracloud.org/results/rafatosta/zapzap/fedora-45-x86_64/">
+			<signing key="https://download.copr.fedorainfracloud.org/results/rafatosta/zapzap/pubkey.gpg"/>
+		</source>
+	</repository>
 
 	<!-- Siraj-OS Packages & Exclusions -->
 	<packages type="image" patternType="plusRecommended" profiles="KDE-Desktop-Live,KDE-Desktop-Disk">
@@ -68,9 +73,17 @@
 		<package name="plasma-integration-qt5"/>
 		<package name="kf5-qqc2-desktop-style"/>
 		<package name="plasma-breeze-qt5"/>
-		<!-- Default Browser, Terminal (Kwi via Flathub in config.sh) & Office Suite -->
+		<!-- Default Browser, Terminal (Kwi), Messaging (ZapZap) & Office Suite -->
 		<package name="flatpak"/>
 		<package name="waterfox"/>
+		<package name="zapzap"/>
+		<!-- Wine & Wine Tools -->
+		<package name="wine"/>
+		<package name="winetricks"/>
+		<package name="wine-mono"/>
+		<package name="wine-dxvk"/>
+		<package name="wine-dxvk-dxgi"/>
+		<package name="cabextract"/>
 		<package name="libreoffice-writer"/>
 		<package name="libreoffice-calc"/>
 		<package name="libreoffice-impress"/>

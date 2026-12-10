@@ -14,6 +14,8 @@
   - **Kwi** (`org.kde.kwi` عبر Flathub) كطرفية افتراضية للنظام بدل Konsole.
   - **VSCodium** (من إصدارات GitHub الرسمية) مع ثيم `Green Night Theme` وأيقونات `Flow Icons` و`Fluent Icons`.
   - **LibreOffice** كامل مع حزمة اللغة العربية وتكامل KDE (`libreoffice-kf6`).
+  - **Wine وأدواته + Bottles** (`wine`, `winetricks`, `wine-mono`, `wine-dxvk`, `com.usebottles.bottles`) لتشغيل برامج ويندوز بسهولة.
+  - **التواصل والوسائط:** **Telegram** (`org.telegram.desktop`)، و**ZapZap** للواتساب، و**ArtCraft Launcher** (`ai.storyteller.artcraft-launcher`).
 - **المُثبّت:** **Calamares** مع إعدادات سراج وBtrfs وتكامل بوت فيدورا.
 
 ## البروفايلات المتاحة
