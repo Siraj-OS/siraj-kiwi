@@ -263,7 +263,19 @@ if command -v xdg-settings >/dev/null 2>&1 && [ -f /usr/share/applications/water
 fi
 
 if command -v flatpak >/dev/null 2>&1; then
+	flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+	flatpak install --system --noninteractive --assumeyes flathub org.kde.kwi || true
+	flatpak override --system org.kde.kwi --filesystem=xdg-config/kdeglobals:ro --filesystem=xdg-config/darklyrc:ro || true
 	flatpak remote-add --system --if-not-exists artcraft-oci https://getartcraft.com/artcraft-oci.flatpakrepo || true
+fi
+
+# Hide Konsole launcher from app menu since Kwi is the default terminal
+if [ -f /usr/share/applications/org.kde.konsole.desktop ]; then
+	if grep -q '^NoDisplay=' /usr/share/applications/org.kde.konsole.desktop; then
+		sed -i 's|^NoDisplay=.*|NoDisplay=true|' /usr/share/applications/org.kde.konsole.desktop
+	else
+		echo 'NoDisplay=true' >> /usr/share/applications/org.kde.konsole.desktop
+	fi
 fi
 
 #======================================

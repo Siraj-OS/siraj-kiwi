@@ -127,7 +127,7 @@ var layout = {
                 {
                     "config": {
                         "/General": {
-                            "launchers": "applications:waterfox.desktop,applications:com.visualstudio.CodeOSS.desktop,applications:org.kde.konsole.desktop,applications:systemsettings.desktop,applications:org.kde.discover.desktop,preferred://filemanager"
+                            "launchers": "applications:waterfox.desktop,applications:com.visualstudio.CodeOSS.desktop,applications:org.kde.kwi.desktop,applications:systemsettings.desktop,applications:org.kde.discover.desktop,preferred://filemanager"
                         }
                     },
                     "plugin": "org.kde.plasma.icontasks"

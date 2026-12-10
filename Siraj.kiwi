@@ -64,7 +64,8 @@
 		<package name="papirus-icon-theme-dark"/>
 		<package name="papirus-icon-theme-light"/>
 		<package name="darkly"/>
-		<!-- Default Browser & Office Suite (VSCodium is installed from GitHub Releases in config.sh) -->
+		<!-- Default Browser, Terminal (Kwi via Flathub in config.sh) & Office Suite -->
+		<package name="flatpak"/>
 		<package name="waterfox"/>
 		<package name="libreoffice-writer"/>
 		<package name="libreoffice-calc"/>

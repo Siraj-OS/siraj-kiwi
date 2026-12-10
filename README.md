@@ -11,6 +11,7 @@
 - **الخطوط العربية والإنجليزية:** خط **IBM Plex Sans Arabic** كخط عربي افتراضي على مستوى النظام كله، مع **IBM Plex Sans** للإنجليزي، و**JetBrainsMono Nerd Font** للطرفية والبرمجة، بالإضافة لأشهر الخطوط العربية الأساسية (مثل `Amiri` و`Noto Arabic` و`Vazirmatn` و`KACST`).
 - **البرامج الافتراضية:**
   - **Waterfox** كمتصفح افتراضي ومزود مسبقاً بـ: uBlock Origin، SponsorBlock، Enhancer for YouTube، HaramBlur، HaramMute، وQuran Tab.
+  - **Kwi** (`org.kde.kwi` عبر Flathub) كطرفية افتراضية للنظام بدل Konsole.
   - **VSCodium** (من إصدارات GitHub الرسمية) مع ثيم `Green Night Theme` وأيقونات `Flow Icons` و`Fluent Icons`.
   - **LibreOffice** كامل مع حزمة اللغة العربية وتكامل KDE (`libreoffice-kf6`).
 - **المُثبّت:** **Calamares** مع إعدادات سراج وBtrfs وتكامل بوت فيدورا.
