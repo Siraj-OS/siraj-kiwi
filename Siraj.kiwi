@@ -64,6 +64,10 @@
 		<package name="kernel-cachyos-modules"/>
 		<package name="cachyos-settings"/>
 		<package name="siraj-release"/>
+		<package name="siraj-logos"/>
+		<package name="siraj-branding"/>
+		<package name="siraj-configs"/>
+		<package name="siraj-prayertimeswidget"/>
 		<!-- Papirus Icon Theme (All Variants) & Darkly KDE/Qt Theme -->
 		<package name="papirus-icon-theme"/>
 		<package name="papirus-icon-theme-dark"/>
@@ -120,5 +124,7 @@
 		<ignore name="systemd-oomd-defaults"/>
 		<ignore name="firefox"/>
 		<ignore name="plasma-welcome-fedora"/>
+		<ignore name="fedora-logos"/>
+		<ignore name="generic-logos"/>
 	</packages>
 </image>

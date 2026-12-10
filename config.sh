@@ -90,40 +90,9 @@ fi
 #======================================
 # Siraj OS Identity, Locale & Flatpak
 #--------------------------------------
-cat > /usr/lib/os-release << 'OS_RELEASE_EOF'
-NAME="Siraj OS"
-VERSION="1.0 (Noor)"
-ID=siraj
-ID_LIKE=fedora
-VERSION_ID=45
-VERSION_CODENAME="Noor"
-PRETTY_NAME="Siraj OS 1.0 (Noor)"
-ANSI_COLOR="0;38;2;63;167;214"
-LOGO=start-here-kde
-CPE_NAME="cpe:/o:siraj-os:siraj:1.0"
-DEFAULT_HOSTNAME="siraj"
-HOME_URL="https://github.com/Siraj-OS"
-DOCUMENTATION_URL="https://github.com/Siraj-OS"
-SUPPORT_URL="https://github.com/Siraj-OS"
-BUG_REPORT_URL="https://github.com/Siraj-OS"
-VARIANT="KDE Plasma Desktop Edition"
-VARIANT_ID=kde
-OS_RELEASE_EOF
-ln -sf ../usr/lib/os-release /etc/os-release
-
-echo "Siraj OS release 1.0 (Noor)" > /usr/lib/fedora-release
-ln -sf ../usr/lib/fedora-release /etc/fedora-release
-ln -sf fedora-release /etc/system-release
-
-cat > /usr/lib/issue << 'ISSUE_EOF'
-\S
-Kernel \r on \m (\l)
-
-ISSUE_EOF
-ln -sf ../usr/lib/issue /etc/issue
-
-cp /usr/lib/issue /usr/lib/issue.net
-ln -sf ../usr/lib/issue.net /etc/issue.net
+if [ -x /usr/libexec/siraj-apply-identity ]; then
+	/usr/libexec/siraj-apply-identity || true
+fi
 
 echo "siraj" > /etc/hostname
 
@@ -137,36 +106,14 @@ LOCALE_EOF
 #======================================
 # Papirus Green Folders & Start Menu Branding
 #--------------------------------------
-if command -v papirus-folders >/dev/null 2>&1; then
-	for ptheme in Papirus Papirus-Dark Papirus-Light; do
-		if [ -d "/usr/share/icons/${ptheme}" ]; then
-			papirus-folders -C green --theme "${ptheme}" || true
-		fi
-	done
-fi
-
-# Override start-here icons in Papirus themes so panel menu always shows Siraj branding
-if [ -f /usr/share/icons/hicolor/scalable/apps/siraj-logo-icon.svg ]; then
-	for ptheme in Papirus Papirus-Dark Papirus-Light; do
-		if [ -d "/usr/share/icons/${ptheme}" ]; then
-			for sz in 16x16 22x22 24x24 32x32 48x48 64x64; do
-				if [ -d "/usr/share/icons/${ptheme}/${sz}/apps" ]; then
-					for name in start-here start-here-kde start-here-kde-plasma start-here-fedora siraj-logo-icon; do
-						cp -f --remove-destination /usr/share/icons/hicolor/scalable/apps/siraj-logo-icon.svg "/usr/share/icons/${ptheme}/${sz}/apps/${name}.svg" || true
-					done
-				fi
-			done
-			if command -v gtk-update-icon-cache >/dev/null 2>&1; then
-				gtk-update-icon-cache -f -t "/usr/share/icons/${ptheme}" || true
-			fi
-		fi
-	done
+if [ -x /usr/libexec/siraj-apply-icon-branding ]; then
+	/usr/libexec/siraj-apply-icon-branding || true
 fi
 
 #======================================
 # Waterfox Default Extensions (policies.json + Offline XPIs)
 #--------------------------------------
-if command -v waterfox >/dev/null 2>&1; then
+if command -v waterfox >/dev/null 2>&1 && [ -f /etc/waterfox/policies/policies.json ]; then
 	wf_ext_dir="/usr/share/siraj/waterfox-extensions"
 	mkdir -p "${wf_ext_dir}" /etc/waterfox/policies
 
@@ -187,14 +134,9 @@ if command -v waterfox >/dev/null 2>&1; then
 		fi
 	done
 
-	wf_bin=$(readlink -f "$(command -v waterfox)")
-	wf_dir=$(dirname "${wf_bin}")
-	for target_wf in "${wf_dir}" /opt/waterfox /usr/lib64/waterfox /usr/lib/waterfox; do
-		if [ -d "${target_wf}" ]; then
-			mkdir -p "${target_wf}/distribution"
-			cp -f /etc/waterfox/policies/policies.json "${target_wf}/distribution/policies.json"
-		fi
-	done
+	if [ -x /usr/libexec/siraj-sync-waterfox-policies ]; then
+		/usr/libexec/siraj-sync-waterfox-policies || true
+	fi
 fi
 
 #======================================
