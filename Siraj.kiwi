@@ -64,6 +64,10 @@
 		<package name="papirus-icon-theme-dark"/>
 		<package name="papirus-icon-theme-light"/>
 		<package name="darkly"/>
+		<package name="plasma-integration"/>
+		<package name="plasma-integration-qt5"/>
+		<package name="kf5-qqc2-desktop-style"/>
+		<package name="plasma-breeze-qt5"/>
 		<!-- Default Browser, Terminal (Kwi via Flathub in config.sh) & Office Suite -->
 		<package name="flatpak"/>
 		<package name="waterfox"/>
