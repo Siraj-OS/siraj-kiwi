@@ -29,6 +29,7 @@ library=org.kde.darkly
 theme=Darkly
 
 [darklyrc][Common]
+CornerRadius=16
 FloatingTitlebar=true
 
 [darklyrc][Style]
@@ -36,6 +37,7 @@ TabBarDrawCenteredTabs=true
 
 [darklyrc][Windeco]
 DrawTitleBarSeparator=false
+OtherCornerRadius=16
 RoundedCorners=true
 TrafficLights=true
 
