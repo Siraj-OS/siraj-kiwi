@@ -214,6 +214,26 @@ if command -v flatpak >/dev/null 2>&1; then
 	flatpak override --system org.kde.kwi --filesystem=xdg-config/kdeglobals:ro --filesystem=xdg-config/darklyrc:ro || true
 	flatpak remote-add --system --if-not-exists artcraft-oci https://getartcraft.com/artcraft-oci.flatpakrepo || true
 	flatpak install --system --noninteractive --assumeyes artcraft-oci ai.storyteller.artcraft-launcher || true
+
+	# Drion Android Apps Support (verified against official signing fingerprint)
+	if [ "$(uname -m)" = "x86_64" ]; then
+		drion_work=$(mktemp -d)
+		mkdir -m 700 "${drion_work}/gnupg"
+		if curl -fsSL --proto =https "https://fp.drion.app/Drion.flatpakref" -o "${drion_work}/Drion.flatpakref"; then
+			sed -n 's/^GPGKey=//p' "${drion_work}/Drion.flatpakref" | base64 -d > "${drion_work}/drion.gpg" || true
+			drion_fpr=$(gpg --homedir "${drion_work}/gnupg" --batch --with-colons --show-keys "${drion_work}/drion.gpg" 2>/dev/null | \
+				awk -F: '$1 == "pub" { pub++; want = 1; next } $1 == "fpr" && want { print $10; want = 0 } END { if (pub != 1) print "count:" pub }')
+			if [ "${drion_fpr}" = "E2C3B86761891C0D75235727DEB3E84618086486" ]; then
+				if flatpak remotes --system --columns=name | grep -qx drion; then
+					flatpak remote-modify --system --gpg-import="${drion_work}/drion.gpg" --url="https://fp.drion.app/" drion || true
+				else
+					flatpak remote-add --system --gpg-import="${drion_work}/drion.gpg" drion "https://fp.drion.app/" || true
+				fi
+				flatpak install --system --noninteractive --assumeyes drion io.actinis.drion.launcher//stable || true
+			fi
+		fi
+		rm -rf "${drion_work}"
+	fi
 fi
 
 # Hide Konsole launcher from app menu since Kwi is the default terminal

@@ -68,6 +68,7 @@
 		<package name="siraj-branding"/>
 		<package name="siraj-configs"/>
 		<package name="siraj-prayertimeswidget"/>
+		<package name="siraj-webapps"/>
 		<!-- Papirus Icon Theme (All Variants) & Darkly KDE/Qt Theme -->
 		<package name="papirus-icon-theme"/>
 		<package name="papirus-icon-theme-dark"/>

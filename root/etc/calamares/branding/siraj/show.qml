@@ -4,115 +4,128 @@ import calamares.slideshow 1.0
 Presentation {
     id: presentation
 
+    property int currentIndex: 0
+    readonly property var slideCaptions: [
+        qsTr("جاري تثبيت النسخة الأولى من نظام سراج ١.٠ (نور) — تجربة عربية متكاملة على نواة CachyOS"),
+        qsTr("واجهة زمرّد (Zumurrud) مع خط IBM Plex Sans Arabic وأيقونات Papirus الخضراء"),
+        qsTr("تطبيقات يومية جاهزة: مواقيت الصلاة والقرآن الكريم، متصفح Waterfox، وحزمة LibreOffice"),
+        qsTr("أدوات تطوير متكاملة مع VSCodium وطرفية Kwi ودعم Wine و Bottles وتحديثات Discover")
+    ]
+
     Timer {
-        interval: 6000
+        interval: 7000
         running: true
         repeat: true
-        onTriggered: presentation.goToNextSlide()
+        onTriggered: {
+            presentation.currentIndex = (presentation.currentIndex + 1) % 4
+            presentation.goToNextSlide()
+        }
     }
 
-    Slide {
-        Rectangle {
-            anchors.fill: parent
-            color: "#0F1722"
+    Component {
+        id: slideView
+        Item {
+            property string imgSource: ""
 
-            Image {
-                id: bannerImg
-                anchors.top: parent.top
-                anchors.topMargin: 24
-                anchors.horizontalCenter: parent.horizontalCenter
-                source: "banner.png"
-                fillMode: Image.PreserveAspectFit
-                width: Math.min(parent.width - 48, 720)
-            }
+            Rectangle {
+                anchors.fill: parent
+                color: "#0F1722"
 
-            Column {
-                anchors.top: bannerImg.bottom
-                anchors.topMargin: 28
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: parent.width - 96
-                spacing: 12
-
-                Text {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("Welcome to Siraj OS 1.0 (Noor)")
-                    color: "#FAC05E"
-                    font.pixelSize: 24
-                    font.bold: true
+                Image {
+                    id: coverImg
+                    anchors.top: parent.top
+                    anchors.topMargin: 16
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: footerBar.top
+                    anchors.margins: 16
+                    source: imgSource
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
                 }
 
-                Text {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.WordWrap
-                    text: qsTr("A Fedora-based KDE Plasma desktop crafted with Arabic-first typography, clean Zumurrud aesthetics, and modern developer tools.")
-                    color: "#E2E8F0"
-                    font.pixelSize: 15
+                Rectangle {
+                    id: footerBar
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.leftMargin: 24
+                    anchors.rightMargin: 24
+                    anchors.bottomMargin: 14
+                    height: 44
+                    radius: 12
+                    color: "#152334"
+                    border.color: "#243A54"
+                    border.width: 1
+
+                    Row {
+                        id: dotsRow
+                        anchors.left: parent.left
+                        anchors.leftMargin: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
+
+                        Repeater {
+                            model: 4
+                            Rectangle {
+                                width: index === presentation.currentIndex ? 22 : 8
+                                height: 8
+                                radius: 4
+                                color: index === presentation.currentIndex ? "#59CD90" : "#3B526B"
+                                Behavior on width { NumberAnimation { duration: 220 } }
+                            }
+                        }
+                    }
+
+                    Text {
+                        anchors.left: dotsRow.right
+                        anchors.right: parent.right
+                        anchors.leftMargin: 14
+                        anchors.rightMargin: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: Text.AlignRight
+                        fontSizeMode: Text.Fit
+                        minimumPixelSize: 10
+                        text: presentation.slideCaptions[presentation.currentIndex]
+                        color: "#E2E8F0"
+                        font.family: "IBM Plex Sans Arabic"
+                        font.pixelSize: 13
+                        font.weight: Font.Medium
+                    }
                 }
             }
         }
     }
 
     Slide {
-        Rectangle {
+        Loader {
             anchors.fill: parent
-            color: "#0F1722"
-
-            Column {
-                anchors.centerIn: parent
-                width: parent.width - 96
-                spacing: 14
-
-                Text {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("Zumurrud Desktop & CachyOS Performance")
-                    color: "#59CD90"
-                    font.pixelSize: 23
-                    font.bold: true
-                }
-
-                Text {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.WordWrap
-                    text: qsTr("Powered by the CachyOS kernel, Darkly Plasma styling, and Papirus Emerald icons — paired with IBM Plex Sans Arabic and JetBrainsMono Nerd Font system-wide.")
-                    color: "#E2E8F0"
-                    font.pixelSize: 15
-                }
-            }
+            sourceComponent: slideView
+            onLoaded: item.imgSource = "slide1.png"
         }
     }
 
     Slide {
-        Rectangle {
+        Loader {
             anchors.fill: parent
-            color: "#0F1722"
+            sourceComponent: slideView
+            onLoaded: item.imgSource = "slide2.png"
+        }
+    }
 
-            Column {
-                anchors.centerIn: parent
-                width: parent.width - 96
-                spacing: 14
+    Slide {
+        Loader {
+            anchors.fill: parent
+            sourceComponent: slideView
+            onLoaded: item.imgSource = "slide3.png"
+        }
+    }
 
-                Text {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("Ready for Work & Code Out of the Box")
-                    color: "#3FA7D6"
-                    font.pixelSize: 23
-                    font.bold: true
-                }
-
-                Text {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.WordWrap
-                    text: qsTr("Includes Waterfox as your default browser, LibreOffice with full Arabic support, and VSCodium preconfigured with Green Night Theme, Flow Icons, and Fluent Icons.")
-                    color: "#E2E8F0"
-                    font.pixelSize: 15
-                }
-            }
+    Slide {
+        Loader {
+            anchors.fill: parent
+            sourceComponent: slideView
+            onLoaded: item.imgSource = "slide4.png"
         }
     }
 }

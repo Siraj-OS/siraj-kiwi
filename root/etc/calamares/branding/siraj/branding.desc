@@ -2,7 +2,7 @@
 componentName: siraj
 
 welcomeStyleCalamares: true
-welcomeExpandingLogo: true
+welcomeExpandingLogo: false
 windowExpanding: normal
 windowSize: 1024px,620px
 windowPlacement: center
