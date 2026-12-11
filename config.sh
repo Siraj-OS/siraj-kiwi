@@ -17,7 +17,9 @@ echo "Configure image: [$kiwi_iname]-[$kiwi_profiles]..."
 # Set SELinux booleans
 #--------------------------------------
 ## Fixes KDE Plasma, see rhbz#2058657
-setsebool -P selinuxuser_execmod 1
+if command -v selinuxenabled >/dev/null 2>&1 && selinuxenabled; then
+	setsebool -P selinuxuser_execmod 1 || true
+fi
 
 #======================================
 # Clear machine specific configuration

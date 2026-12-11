@@ -1,0 +1,131 @@
+name: Build Siraj OS ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: KIWI image profile
+        required: true
+        default: KDE-Desktop-Live
+        type: choice
+        options:
+          - KDE-Desktop-Live
+      release_tag:
+        description: GitHub Release tag to publish to
+        required: true
+        default: latest
+        type: string
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-iso:
+    name: Build Siraj OS ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout siraj-kiwi
+        uses: actions/checkout@v4
+
+      - name: Free disk space on runner
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
+      - name: Ensure loop kernel module and check free space
+        run: |
+          sudo modprobe loop || true
+          df -h /
+
+      - name: Build Siraj OS ISO in Fedora 45 container
+        env:
+          IMAGE_PROFILE: ${{ inputs.profile || 'KDE-Desktop-Live' }}
+        run: |
+          mkdir -p "${{ github.workspace }}/out"
+          docker run --rm --privileged \
+            --security-opt label=disable \
+            -v /dev:/dev \
+            -v "${{ github.workspace }}:/workspace" \
+            -e IMAGE_PROFILE="${IMAGE_PROFILE}" \
+            registry.fedoraproject.org/fedora:45 \
+            bash -euxo pipefail -c '
+              dnf -y install kiwi kiwi-systemdeps distribution-gpg-keys erofs-utils squashfs-tools xorriso isomd5sum dosfstools mtools python3
+              cd /workspace
+              rm -rf /workspace/out-build
+              ./kiwi-build \
+                --kiwi-file=Siraj.kiwi \
+                --image-type=iso \
+                --image-profile="${IMAGE_PROFILE}" \
+                --output-dir=/workspace/out
+              mkdir -p /workspace/release-assets
+              mv /workspace/out-build/*.iso /workspace/release-assets/
+              rm -rf /workspace/out-build
+            '
+          ls -lh "${{ github.workspace }}/release-assets"
+
+      - name: Generate checksums and prepare release files
+        run: |
+          cd "${{ github.workspace }}/release-assets"
+          ISO_FILE=$(ls -1 *.iso | head -n1)
+          if [ -z "${ISO_FILE}" ]; then
+            echo "No ISO file found!" >&2
+            exit 1
+          fi
+          sha256sum "${ISO_FILE}" > "${ISO_FILE}.sha256"
+          ISO_SIZE=$(stat -c%s "${ISO_FILE}")
+
+          mkdir -p "${{ github.workspace }}/gh-release-assets"
+          cp "${ISO_FILE}.sha256" "${{ github.workspace }}/gh-release-assets/"
+
+          # GitHub Releases limits single files to 2 GiB (2147483648 bytes)
+          if [ "${ISO_SIZE}" -gt 2097152000 ]; then
+            split -b 1900M -d --additional-suffix=.part "${ISO_FILE}" "${{ github.workspace }}/gh-release-assets/${ISO_FILE}."
+            printf '#!/bin/sh\nset -e\ncat %s.*.part > %s\nsha256sum -c %s.sha256\n' "${ISO_FILE}" "${ISO_FILE}" "${ISO_FILE}" > "${{ github.workspace }}/gh-release-assets/join-iso.sh"
+            chmod +x "${{ github.workspace }}/gh-release-assets/join-iso.sh"
+            printf 'Automated cloud ISO build for **Siraj OS**.\n\nBecause the ISO exceeds the 2 GiB GitHub Releases single-file limit, download all `.part` files, `%s.sha256`, and `join-iso.sh`, then run:\n\n```sh\nsh join-iso.sh\n```\n' "${ISO_FILE}" > "${{ github.workspace }}/release-notes.md"
+          else
+            cp "${ISO_FILE}" "${{ github.workspace }}/gh-release-assets/"
+            printf 'Automated cloud ISO build for **Siraj OS**.\n\nVerify checksum with:\n\n```sh\nsha256sum -c %s.sha256\n```\n' "${ISO_FILE}" > "${{ github.workspace }}/release-notes.md"
+          fi
+          ls -lh "${{ github.workspace }}/gh-release-assets"
+
+      - name: Upload single ISO to Cloudflare R2 (when R2 secrets are configured)
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          if [ -z "${R2_ACCESS_KEY_ID:-}" ] || [ -z "${R2_SECRET_ACCESS_KEY:-}" ] || [ -z "${R2_ENDPOINT:-}" ] || [ -z "${R2_BUCKET:-}" ]; then
+            echo "Cloudflare R2 secrets not set; skipping R2 upload."
+            exit 0
+          fi
+          sudo apt-get update && sudo apt-get install -y rclone
+          RCLONE_CONFIG_R2_TYPE=s3 \
+          RCLONE_CONFIG_R2_PROVIDER=Cloudflare \
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID="${R2_ACCESS_KEY_ID}" \
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="${R2_SECRET_ACCESS_KEY}" \
+          RCLONE_CONFIG_R2_ENDPOINT="${R2_ENDPOINT}" \
+          RCLONE_CONFIG_R2_ACL=private \
+          rclone copy "${{ github.workspace }}/release-assets/" "r2:${R2_BUCKET}/siraj-os/" --progress
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: Siraj OS ${{ inputs.release_tag || github.ref_name }} (${{ inputs.profile || 'KDE-Desktop-Live' }})
+          prerelease: ${{ (inputs.release_tag || github.ref_name) == 'latest' }}
+          body_path: ${{ github.workspace }}/release-notes.md
+          files: |
+            ${{ github.workspace }}/gh-release-assets/*
