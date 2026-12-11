@@ -126,6 +126,7 @@ if command -v waterfox >/dev/null 2>&1 && [ -f /etc/waterfox/policies/policies.j
 		["harammute@haram-mute.com"]="harammute"
 		["sponsorBlocker@ajay.app"]="sponsorblock"
 		["quran-tab@mohamedabusrea.com"]="quran-tab-original"
+		["{4df1496d-becb-4eb8-9f3e-08a52cf3dd6a}"]="the-wall-boycott-assistant"
 	)
 
 	for guid in "${!wf_addons[@]}"; do
@@ -212,7 +213,9 @@ if command -v flatpak >/dev/null 2>&1; then
 	flatpak install --system --noninteractive --assumeyes flathub \
 		org.kde.kwi \
 		com.usebottles.bottles \
-		org.telegram.desktop || true
+		org.telegram.desktop \
+		org.altaqwaa.Altaqwaa \
+		org.nickvision.tubeconverter || true
 	flatpak override --system org.kde.kwi --filesystem=xdg-config/kdeglobals:ro --filesystem=xdg-config/darklyrc:ro || true
 	flatpak remote-add --system --if-not-exists artcraft-oci https://getartcraft.com/artcraft-oci.flatpakrepo || true
 	flatpak install --system --noninteractive --assumeyes artcraft-oci ai.storyteller.artcraft-launcher || true
@@ -235,6 +238,45 @@ if command -v flatpak >/dev/null 2>&1; then
 			fi
 		fi
 		rm -rf "${drion_work}"
+	fi
+fi
+
+#======================================
+# Thaura Desktop App (System-wide AppImage)
+#--------------------------------------
+thaura_arch=$(uname -m)
+thaura_appimage=""
+if [ "${thaura_arch}" = "x86_64" ]; then
+	thaura_appimage="Thaura-latest.AppImage"
+elif [ "${thaura_arch}" = "aarch64" ]; then
+	thaura_appimage="Thaura-latest-arm64.AppImage"
+fi
+if [ -n "${thaura_appimage}" ]; then
+	mkdir -p /opt/thaura /usr/share/icons/hicolor/256x256/apps /usr/share/applications
+	if curl -fsSL "https://thaura.ai/downloads/${thaura_appimage}" -o /opt/thaura/Thaura.AppImage; then
+		chmod 0755 /opt/thaura/Thaura.AppImage
+		curl -fsSL "https://thaura.ai/downloads/thaura-icon.png" -o /usr/share/icons/hicolor/256x256/apps/thaura.png || true
+		cat > /usr/bin/thaura << 'THAURA_BIN_EOF'
+#!/bin/sh
+if [ -e /dev/fuse ] && command -v fusermount3 >/dev/null 2>&1; then
+	exec /opt/thaura/Thaura.AppImage "$@"
+fi
+exec /opt/thaura/Thaura.AppImage --appimage-extract-and-run "$@"
+THAURA_BIN_EOF
+		chmod 0755 /usr/bin/thaura
+		cat > /usr/share/applications/thaura.desktop << 'THAURA_DESK_EOF'
+[Desktop Entry]
+Name=Thaura
+Comment=Privacy-first AI desktop app
+Exec=/usr/bin/thaura
+Icon=thaura
+Type=Application
+Categories=Office;Science;Education;
+StartupWMClass=Thaura
+Terminal=false
+THAURA_DESK_EOF
+		update-desktop-database /usr/share/applications 2>/dev/null || true
+		gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
 	fi
 fi
 

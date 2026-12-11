@@ -82,6 +82,7 @@
 		<package name="flatpak"/>
 		<package name="waterfox"/>
 		<package name="zapzap"/>
+		<package name="haruna"/>
 		<!-- Wine & Wine Tools -->
 		<package name="wine"/>
 		<package name="winetricks"/>

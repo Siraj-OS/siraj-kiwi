@@ -24,6 +24,10 @@
       "quran-tab@mohamedabusrea.com": {
         "installation_mode": "normal_installed",
         "install_url": "https://addons.mozilla.org/firefox/downloads/latest/quran-tab-original/latest.xpi"
+      },
+      "{4df1496d-becb-4eb8-9f3e-08a52cf3dd6a}": {
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/the-wall-boycott-assistant/latest.xpi"
       }
     }
   }
