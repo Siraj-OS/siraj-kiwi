@@ -70,8 +70,9 @@ jobs:
                 --output-dir=/workspace/out
               mkdir -p /workspace/release-assets
               mv /workspace/out-build/*.iso /workspace/release-assets/
-              rm -rf /workspace/out-build
+              rm -rf /workspace/out-build /workspace/out
             '
+          sudo chown -R "$(id -u):$(id -g)" "${{ github.workspace }}/release-assets"
           ls -lh "${{ github.workspace }}/release-assets"
 
       - name: Generate checksums and prepare release files
