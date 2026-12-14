@@ -132,7 +132,7 @@ if command -v waterfox >/dev/null 2>&1 && [ -f /etc/waterfox/policies/policies.j
 	for guid in "${!wf_addons[@]}"; do
 		slug="${wf_addons[$guid]}"
 		xpi_file="${wf_ext_dir}/${guid}.xpi"
-		if curl -fsSL -L "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi" -o "${xpi_file}"; then
+		if curl -fsSL --proto =https -L "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi" -o "${xpi_file}"; then
 			sed -i "s|https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi|file://${xpi_file}|g" /etc/waterfox/policies/policies.json
 		fi
 	done
@@ -147,10 +147,15 @@ fi
 #--------------------------------------
 if [ ! -d /usr/share/fonts/jetbrains-mono-nerd-fonts ]; then
 	mkdir -p /usr/share/fonts/jetbrains-mono-nerd-fonts
-	if curl -fsSL -L "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz" -o /tmp/JetBrainsMono.tar.xz; then
-		tar -xf /tmp/JetBrainsMono.tar.xz -C /usr/share/fonts/jetbrains-mono-nerd-fonts/ || true
-		rm -f /tmp/JetBrainsMono.tar.xz
+	nerd_tmp=$(mktemp -d)
+	if curl -fsSL --proto =https -L "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz" -o "${nerd_tmp}/JetBrainsMono.tar.xz" && \
+	   curl -fsSL --proto =https -L "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/SHA-256.txt" -o "${nerd_tmp}/SHA-256.txt"; then
+		nerd_sha=$(grep -E '(^|[[:space:]*/])JetBrainsMono\.tar\.xz([[:space:]]|$)' "${nerd_tmp}/SHA-256.txt" | grep -oE '[0-9a-fA-F]{64}' | head -n1 || true)
+		if [ -n "${nerd_sha}" ] && printf '%s  %s\n' "${nerd_sha}" "${nerd_tmp}/JetBrainsMono.tar.xz" | sha256sum -c -; then
+			tar -xf "${nerd_tmp}/JetBrainsMono.tar.xz" -C /usr/share/fonts/jetbrains-mono-nerd-fonts/ || true
+		fi
 	fi
+	rm -rf "${nerd_tmp}"
 fi
 fc-cache -f || true
 
@@ -159,32 +164,38 @@ fc-cache -f || true
 #--------------------------------------
 if ! command -v codium >/dev/null 2>&1; then
 	codium_arch=$(uname -m)
-	codium_latest_url=$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/VSCodium/vscodium/releases/latest" || true)
+	codium_latest_url=$(curl -fsSL --proto =https -o /dev/null -w '%{url_effective}' "https://github.com/VSCodium/vscodium/releases/latest" || true)
 	codium_tag="${codium_latest_url##*/}"
 	if [ -n "${codium_tag}" ]; then
-		codium_rpm_path=$(curl -fsSL "https://github.com/VSCodium/vscodium/releases/expanded_assets/${codium_tag}" | grep -oE "/VSCodium/vscodium/releases/download/[^\" ]*el8\.${codium_arch}\.rpm" | head -n1 || true)
+		codium_rpm_path=$(curl -fsSL --proto =https "https://github.com/VSCodium/vscodium/releases/expanded_assets/${codium_tag}" | grep -oE "/VSCodium/vscodium/releases/download/[^\" ]*el8\.${codium_arch}\.rpm" | head -n1 || true)
 		if [ -z "${codium_rpm_path}" ]; then
 			codium_rpm_url="https://github.com/VSCodium/vscodium/releases/download/${codium_tag}/codium-${codium_tag}-el8.${codium_arch}.rpm"
 		else
 			codium_rpm_url="https://github.com${codium_rpm_path}"
 		fi
-		if curl -fsSL -L "${codium_rpm_url}" -o /tmp/codium.rpm; then
-			dnf5 -y install /tmp/codium.rpm || rpm -Uvh /tmp/codium.rpm || true
-			rm -f /tmp/codium.rpm
+		codium_tmp=$(mktemp -d)
+		if curl -fsSL --proto =https -L "${codium_rpm_url}" -o "${codium_tmp}/codium.rpm" && \
+		   curl -fsSL --proto =https -L "${codium_rpm_url}.sha256" -o "${codium_tmp}/codium.rpm.sha256"; then
+			codium_sha=$(grep -oE '[0-9a-fA-F]{64}' "${codium_tmp}/codium.rpm.sha256" | head -n1 || true)
+			if [ -n "${codium_sha}" ] && printf '%s  %s\n' "${codium_sha}" "${codium_tmp}/codium.rpm" | sha256sum -c -; then
+				dnf5 -y install "${codium_tmp}/codium.rpm" || rpm -Uvh "${codium_tmp}/codium.rpm" || true
+			fi
 		fi
+		rm -rf "${codium_tmp}"
 	fi
 fi
 
 if command -v codium >/dev/null 2>&1; then
-	mkdir -p /etc/skel/.vscode-oss/extensions /tmp/codium-skel
+	codium_skel_tmp=$(mktemp -d)
+	mkdir -p /etc/skel/.vscode-oss/extensions
 	for ext in \
 		thang-nm.flow-icons \
 		miguelsolorio.fluent-icons \
 		enBonnet.green-night-theme
 	do
-		codium --no-sandbox --user-data-dir=/tmp/codium-skel --extensions-dir=/etc/skel/.vscode-oss/extensions --install-extension "${ext}" --force || true
+		codium --no-sandbox --user-data-dir="${codium_skel_tmp}" --extensions-dir=/etc/skel/.vscode-oss/extensions --install-extension "${ext}" --force || true
 	done
-	rm -rf /tmp/codium-skel
+	rm -rf "${codium_skel_tmp}"
 fi
 chmod -R a+rX /etc/skel
 if [ -f /etc/skel/Desktop/siraj-calamares.desktop ]; then
@@ -253,9 +264,9 @@ elif [ "${thaura_arch}" = "aarch64" ]; then
 fi
 if [ -n "${thaura_appimage}" ]; then
 	mkdir -p /opt/thaura /usr/share/icons/hicolor/256x256/apps /usr/share/applications
-	if curl -fsSL "https://thaura.ai/downloads/${thaura_appimage}" -o /opt/thaura/Thaura.AppImage; then
+	if curl -fsSL --proto =https "https://thaura.ai/downloads/${thaura_appimage}" -o /opt/thaura/Thaura.AppImage; then
 		chmod 0755 /opt/thaura/Thaura.AppImage
-		curl -fsSL "https://thaura.ai/downloads/thaura-icon.png" -o /usr/share/icons/hicolor/256x256/apps/thaura.png || true
+		curl -fsSL --proto =https "https://thaura.ai/downloads/thaura-icon.png" -o /usr/share/icons/hicolor/256x256/apps/thaura.png || true
 		cat > /usr/bin/thaura << 'THAURA_BIN_EOF'
 #!/bin/sh
 if [ -e /dev/fuse ] && command -v fusermount3 >/dev/null 2>&1; then
